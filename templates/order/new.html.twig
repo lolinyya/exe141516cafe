@@ -1,0 +1,43 @@
+<h1>Создать заказ</h1>
+
+{{ form_start(form) }}
+    {{ form_row(form.people) }}
+    {{ form_row(form.dishes) }}
+
+    <h3>Документы</h3>
+    <div id="order_documents"
+         data-prototype="{{ form_widget(form.documents.vars.prototype)|e('html_attr') }}"
+         data-index="{{ form.documents|length }}">
+        {% for document in form.documents %}
+            <div class="document-field">
+                {{ form_widget(document.file) }}
+                {{ form_errors(document.file) }}
+            </div>
+        {% endfor %}
+    </div>
+
+    <button type="button" class="add-document btn btn-sm btn-secondary">+ Добавить документ</button>
+    <br><br>
+
+    <button class="btn btn-primary">Сохранить</button>
+    <a href="{{ path('app_order_index') }}">Назад к списку</a>
+{{ form_end(form) }}
+
+<script>
+document.querySelector('.add-document').addEventListener('click', function () {
+    const collectionHolder = document.getElementById('order_documents');
+    const index = collectionHolder.dataset.index;
+    const prototype = collectionHolder.dataset.prototype.replace(/__name__/g, index);
+
+    const newForm = document.createElement('div');
+    newForm.className = 'document-field';
+    newForm.innerHTML = prototype;
+
+    collectionHolder.appendChild(newForm);
+    collectionHolder.dataset.index = parseInt(index) + 1;
+});
+</script>
+
+<style>
+.document-field { margin-bottom: 10px; }
+</style>
